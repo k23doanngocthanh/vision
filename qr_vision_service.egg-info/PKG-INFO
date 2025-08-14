@@ -3,15 +3,14 @@ Name: qr-vision-service
 Version: 1.0.0
 Summary: Comprehensive QR Code & Barcode Service with region detection and multi-engine support
 Author-email: QR Vision <dnt.doanngocthanh@gmail.com>
-License: MIT
-Project-URL: Homepage, https://github.com/yourusername/qr-vision-service
-Project-URL: Repository, https://github.com/yourusername/qr-vision-service
-Project-URL: Documentation, https://qr-vision-service.readthedocs.io
-Project-URL: Issues, https://github.com/yourusername/qr-vision-service/issues
+License-Expression: MIT
+Project-URL: Homepage, https://github.com/k23doanngocthanh/vision
+Project-URL: Repository, https://github.com/k23doanngocthanh/vision
+Project-URL: Documentation, https://github.com/k23doanngocthanh/vision#readme
+Project-URL: Issues, https://github.com/k23doanngocthanh/vision/issues
 Keywords: qr,qrcode,barcode,vision,detection,region,zxing,boofcv
 Classifier: Development Status :: 5 - Production/Stable
 Classifier: Intended Audience :: Developers
-Classifier: License :: OSI Approved :: MIT License
 Classifier: Operating System :: OS Independent
 Classifier: Programming Language :: Python :: 3
 Classifier: Programming Language :: Python :: 3.7
@@ -35,310 +34,202 @@ Requires-Dist: flake8; extra == "dev"
 Requires-Dist: mypy; extra == "dev"
 Dynamic: license-file
 
-# QR Code & Barcode Vision Tool
+# QR Vision Service
 
-Một công cụ mạnh mẽ để tạo, nhận diện và giải mã QR code và Barcode, được xây dựng bằng Spring Boot với hỗ trợ BoofCV và ZXing.
+Comprehensive QR Code & Barcode processing library with advanced region detection capabilities.
 
-## 🚀 Tính năng
+## 🚀 Features
 
-- ✅ **Tạo QR Code**: Tạo QR code từ text với nhiều định dạng (PNG, JPG)
-- ✅ **Nhận diện QR Code**: Sử dụng BoofCV và ZXing engines
-- ✅ **Giải mã Barcode**: Hỗ trợ nhiều loại barcode (CODE_128, EAN, UPC, v.v.)
-- ✅ **Web Interface**: Giao diện web thân thiện
-- ✅ **CLI Interface**: Command line interface
-- ✅ **Python Wrapper**: Script Python dễ sử dụng
-- ✅ **REST API**: API endpoints cho tích hợp
+- **Multi-engine support**: ZXing and BoofCV engines
+- **Region-based detection**: Scan specific areas of images
+- **Batch processing**: Handle multiple files efficiently  
+- **Grid scanning**: Systematic scanning with overlap
+- **Auto Java detection**: Automatically finds JDK 17+
+- **CLI interface**: Command-line tools included
 
-## 🛠️ Cài đặt và Build
+## 📦 Installation
 
-### Prerequisites
-- Java 17+
-- Maven (hoặc sử dụng Maven wrapper đi kèm)
-- Python 3.6+ (cho Python wrapper)
-
-### Build JAR file
-
-#### Windows:
 ```bash
-build.bat
+pip install qr-vision-service
 ```
 
-#### Linux/macOS:
-```bash
-chmod +x build.sh
-./build.sh
-```
+## 🎯 Quick Start
 
-Hoặc build thủ công:
-```bash
-./mvnw clean package -DskipTests
-cp target/vision-0.0.1-SNAPSHOT.jar vision.jar
-```
-
-## 📖 Cách sử dụng
-
-### 1. Command Line Interface (CLI)
-
-#### Tạo QR Code:
-```bash
-# Cơ bản
-java -jar vision.jar generate "Hello World" output.png
-
-# Với tùy chọn
-java -jar vision.jar generate "https://github.com" qr.png 400 400 PNG
-```
-
-#### Giải mã QR Code/Barcode:
-```bash
-# Giải mã tất cả
-java -jar vision.jar decode image.png
-
-# Chỉ QR code (ZXing)
-java -jar vision.jar decode image.png qr-zxing
-
-# Chỉ QR code (BoofCV)
-java -jar vision.jar decode image.png qr-boofcv
-
-# Chỉ Barcode
-java -jar vision.jar decode image.png barcode
-```
-
-#### Khởi động Web Server:
-```bash
-java -jar vision.jar server
-# Truy cập: http://localhost:8080
-```
-
-### 2. Python Wrapper
-
-#### Cài đặt Python dependencies:
-```bash
-pip install requests  # Nếu cần gọi REST API
-```
-
-#### Sử dụng Python wrapper:
+### Python API
 
 ```python
-from qr_tool import QRCodeTool
+from qr_vision_service import create_qr_service
 
-# Khởi tạo tool
-tool = QRCodeTool("vision.jar")
+# Create service
+service = create_qr_service()
 
-# Tạo QR code
-result = tool.generate_qr_code(
-    text="https://example.com",
-    output_file="my_qr.png",
-    width=400,
-    height=400,
-    format="PNG"
-)
-print(result)
+# Generate QR code
+result = service.generate_qr_code("Hello World!", "output.png")
 
-# Giải mã ảnh
-result = tool.decode_image("my_qr.png", mode="all")
-print(result)
+# Decode QR code
+decode_result = service.decode_image("output.png")
 
-# Chỉ giải mã QR code
-result = tool.decode_qr_code("my_qr.png", engine="zxing")
-print(result)
-
-# Chỉ giải mã Barcode
-result = tool.decode_barcode("barcode.png")
-print(result)
+# Region detection
+region_result = service.decode_region("image.png", x=100, y=100, width=200, height=200)
 ```
 
-#### Command line với Python:
-```bash
-# Tạo QR code
-python qr_tool.py generate "Hello Python" output.png --width 500 --height 500
-
-# Giải mã
-python qr_tool.py decode image.png --mode all
-
-# Chạy examples
-python qr_tool.py example
-```
-
-### 3. Web Interface
-
-Khởi động server và truy cập:
-```bash
-java -jar vision.jar server
-```
-Mở trình duyệt: http://localhost:8080
-
-### 4. REST API
-
-#### Tạo QR Code:
-```bash
-# GET request
-curl "http://localhost:8080/api/qr/generate?text=Hello&width=300&height=300" -o qr.png
-
-# Với format tùy chọn
-curl "http://localhost:8080/api/qr/generate/jpg?text=Hello" -o qr.jpg
-```
-
-#### Upload và Decode:
-```bash
-# Decode tất cả
-curl -X POST -F "file=@image.png" http://localhost:8080/api/qr/decode
-
-# Chỉ QR code (ZXing)
-curl -X POST -F "file=@image.png" http://localhost:8080/api/qr/decode/qr/zxing
-
-# Chỉ QR code (BoofCV)
-curl -X POST -F "file=@image.png" http://localhost:8080/api/qr/decode/qr/boofcv
-
-# Chỉ Barcode
-curl -X POST -F "file=@image.png" http://localhost:8080/api/qr/decode/barcode
-```
-
-## 📋 Ví dụ nâng cao
-
-### Tạo QR code cho các loại dữ liệu khác nhau:
+### Command Line
 
 ```bash
-# URL
-java -jar vision.jar generate "https://google.com" qr_url.png
+# Generate QR code
+qr-vision generate "Hello World!" output.png
 
-# Email
-java -jar vision.jar generate "mailto:test@example.com?subject=Hello" qr_email.png
+# Decode image
+qr-vision decode image.png
 
-# Số điện thoại
-java -jar vision.jar generate "tel:+84123456789" qr_phone.png
+# Region detection
+qr-vision region image.png 100 100 200 200
 
-# SMS
-java -jar vision.jar generate "sms:+84123456789?body=Hello" qr_sms.png
-
-# WiFi
-java -jar vision.jar generate "WIFI:T:WPA;S:MyNetwork;P:MyPassword;;" qr_wifi.png
-
-# Tiếng Việt có dấu
-java -jar vision.jar generate "Xin chào! QR code tiếng Việt" qr_vietnamese.png
+# Grid scanning
+qr-vision grid image.png --cols 3 --rows 3
 ```
 
-### Sử dụng Python cho xử lý batch:
+## 📋 Requirements
+
+- **Python 3.7+**
+- **Java 17+** (automatically detected)
+- **Pillow** (for image processing)
+
+## 🔧 Advanced Usage
+
+### Batch Processing
 
 ```python
-from qr_tool import QRCodeTool
-import os
-
-tool = QRCodeTool("vision.jar")
-
-# Tạo nhiều QR code
-urls = [
-    "https://google.com",
-    "https://github.com",
-    "https://stackoverflow.com"
+# Generate multiple QR codes
+texts_and_files = [
+    ("Email: test@example.com", "qr_email.png"),
+    ("Phone: +1234567890", "qr_phone.png"),
+    ("Website: https://example.com", "qr_web.png")
 ]
 
-for i, url in enumerate(urls):
-    result = tool.generate_qr_code(url, f"qr_{i}.png")
-    if result.get("success"):
-        print(f"✅ Created QR code for {url}")
-
-# Giải mã nhiều ảnh
-image_files = ["qr_0.png", "qr_1.png", "qr_2.png"]
-
-for image_file in image_files:
-    if os.path.exists(image_file):
-        result = tool.decode_image(image_file)
-        if result.get("success"):
-            codes = result.get("detected_codes", {})
-            print(f"📱 {image_file}: {codes}")
+batch_result = service.generate_qr_codes_batch(texts_and_files)
 ```
 
-## 🔧 Configuration
+### Grid Scanning
 
-### Cấu hình application.properties:
-
-```properties
-# Server port
-server.port=8080
-
-# File upload settings
-spring.servlet.multipart.max-file-size=10MB
-spring.servlet.multipart.max-request-size=10MB
-
-# Logging
-logging.level.com.spring.io.qr.vision=INFO
+```python
+# Systematic grid scanning
+result = service.decode_with_grid_scan(
+    image_file="document.png",
+    grid_cols=3, 
+    grid_rows=3,
+    overlap_percent=0.1
+)
 ```
 
-### Tùy chỉnh QR Code settings:
+### Service Configuration
 
-Trong `QrCodePlugin.java`, bạn có thể tùy chỉnh:
-- Kích thước margin
-- Character encoding
-- Error correction level
-- Các hint khác của ZXing
+```python
+# Custom configuration
+service = QRCodeService(
+    jar_path="custom_path/vision.jar",
+    auto_find_java=True
+)
 
-## 🧪 Testing
+# Set logging level
+service.set_log_level("DEBUG")
+```
+
+## 🎛️ API Reference
+
+### Core Methods
+
+- `generate_qr_code(text, output_file, width=300, height=300, format="PNG")`
+- `decode_image(image_file, mode="all")`
+- `decode_region(image_file, x, y, width, height, mode="all")`
+- `decode_with_grid_scan(image_file, grid_cols=3, grid_rows=3)`
+
+### Batch Methods
+
+- `generate_qr_codes_batch(texts_and_files, width=300, height=300)`
+- `decode_images_batch(image_files, mode="all")`
+- `decode_multiple_regions(image_file, regions, mode="all")`
+
+### Modes
+
+- `"all"` - All engines (ZXing + BoofCV)
+- `"qr-zxing"` - ZXing QR engine only
+- `"qr-boofcv"` - BoofCV QR engine only
+- `"barcode"` - Barcode detection only
+
+## 🏢 Integration Examples
+
+### Web Application
+
+```python
+from flask import Flask, request, jsonify
+from qr_vision_service import create_qr_service
+
+app = Flask(__name__)
+qr_service = create_qr_service()
+
+@app.route('/generate', methods=['POST'])
+def generate_qr():
+    data = request.json
+    result = qr_service.generate_qr_code(
+        data['text'], 
+        f"qr_{data['id']}.png"
+    )
+    return jsonify(result)
+```
+
+### Document Processing
+
+```python
+class DocumentProcessor:
+    def __init__(self):
+        self.qr_service = create_qr_service()
+    
+    def scan_document(self, image_path):
+        return self.qr_service.decode_with_grid_scan(
+            image_path, 
+            grid_cols=4, 
+            grid_rows=3
+        )
+```
+
+## 🛠️ Development
 
 ```bash
-# Chạy tests
-./mvnw test
+# Install development dependencies
+pip install qr-vision-service[dev]
 
-# Test CLI
-java -jar vision.jar help
-java -jar vision.jar generate "test" test.png
-java -jar vision.jar decode test.png
+# Run tests
+pytest
 
-# Test Python wrapper
-python qr_tool.py example
+# Code formatting
+black qr_vision_service/
 ```
 
-## 📚 Dependencies
+## 📄 License
 
-### Java:
-- Spring Boot 3.5.4
-- BoofCV 0.41
-- ZXing 3.5.3
-- Lombok
-- Jackson
-
-### Python:
-- Python 3.6+
-- subprocess (built-in)
-- json (built-in)
-- argparse (built-in)
+MIT License - see LICENSE file for details.
 
 ## 🤝 Contributing
 
 1. Fork the repository
-2. Create feature branch: `git checkout -b feature/amazing-feature`
-3. Commit changes: `git commit -m 'Add amazing feature'`
-4. Push to branch: `git push origin feature/amazing-feature`
+2. Create feature branch (`git checkout -b feature/amazing-feature`)
+3. Commit changes (`git commit -m 'Add amazing feature'`)
+4. Push to branch (`git push origin feature/amazing-feature`)
 5. Open Pull Request
 
-## 📄 License
+## 📞 Support
 
-Distributed under the MIT License.
+- **GitHub Issues**: Report bugs or request features
+- **Documentation**: Full API documentation available
+- **Examples**: Check the examples directory
 
-## 🆘 Troubleshooting
+## 🔄 Changelog
 
-### Lỗi thường gặp:
-
-1. **"JAR file not found"**
-   - Chạy build script trước: `build.bat` hoặc `build.sh`
-
-2. **"Java command not found"**
-   - Cài đặt Java 17+ và thêm vào PATH
-
-3. **"Port 8080 already in use"**
-   - Thay đổi port: `java -jar vision.jar server --server.port=8081`
-
-4. **"Image file not found"**
-   - Kiểm tra đường dẫn file ảnh
-   - Đảm bảo file tồn tại và có quyền đọc
-
-5. **"No codes detected"**
-   - Kiểm tra chất lượng ảnh
-   - Thử các engine khác nhau (BoofCV vs ZXing)
-   - Đảm bảo ảnh chứa QR code/barcode rõ ràng
-
-### Debug mode:
-
-```bash
-# Chạy với debug logging
-java -jar vision.jar server --logging.level.com.spring.io.qr.vision=DEBUG
-```
+### v1.0.0
+- Initial release
+- Multi-engine QR/barcode support
+- Region-based detection
+- Grid scanning functionality
+- CLI interface
+- Batch processing capabilities
